@@ -1,0 +1,8 @@
+func :: Int -> Bool
+func x = mod x 2 == 0
+
+filter :: (Int -> Bool) -> a
+filter f (x:xs) = xs
+
+main :: IO ()
+main = filter func [1,2,3]

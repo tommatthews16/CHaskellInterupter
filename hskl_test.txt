@@ -1,0 +1,1402 @@
+tommatthews@Toms-MacBook-Pro-53 WouldntItBeFunnyIfIWroteAHaskellCompilerInC % cat test3.hs
+factorial :: Int -> Int
+factorial 0 = 1
+factorial x = x * factorial (x - 1)
+
+isert :: [Int] -> Int -> [Int]
+isert [] var = [var]
+isert (x:xs) var = if var < x then var:x:xs else x:(isert xs var)
+
+sort2 :: [Int] -> [Int]
+sort2 [] = []
+sort2 (x:xs) = isert (sort2 xs) x
+
+largestNum :: [Int] -> Int
+largestNum [] = 0
+largestNum (x:xs) = if x > largestNum xs then x else largestNum xs
+
+contains :: [String] -> String -> Bool
+contains [] var = False
+contains (x:xs) var = if x == var then True else contains xs var
+
+isSet :: [String] -> Bool
+isSet [] = True
+isSet (x:xs) = if contains xs x then False else isSet xs
+
+main :: IO ()
+main = do
+    putStrLn "Factorial test..."
+    let testNum = 5
+    putStrLn ("Factorial of " ++ show testNum ++ " is " ++ show factorial testNum)
+    putStrLn ""
+    putStrLn "Sort test..."
+    let list = [1,9,11,6,2,7,4,3]
+    putStrLn ("Original List: " ++ show list)
+    putStrLn ("Sorted List: " ++ show sort2 list)
+    putStrLn ""
+    putStrLn "Largest num test..."
+    let list2 = [0, 2, 4, 6]
+    putStrLn ("List: " ++ show list2)
+    putStrLn ("Largest Num in list: " ++ show largestNum list2)
+    putStrLn ""
+    putStrLn "Contains test..."
+    let list3 = ["AV", "BA", "CL"]
+    let test1 = "BA"
+    let test2 = "AJ"
+    putStrLn ("Test set: " ++ show list3)
+    putStrLn ("Testing with " ++ show test1 ++ ": " ++ show contains list3 test1)
+    putStrLn ("Testing with " ++ show test2 ++ ": " ++ show contains list3 test2)
+    putStrLn ""
+    putStrLn "Is Set test..."
+    let list4 = ["A", "B", "C", "D", "E"]
+    let list5 = ["A", "C", "D", "A", "F"]
+    putStrLn ("Testing with " ++ show list4 ++ ": " ++ show isSet list4)
+    putStrLn ("Testing with " ++ show list5 ++ ": " ++ show isSet list5)
+tommatthews@Toms-MacBook-Pro-53 WouldntItBeFunnyIfIWroteAHaskellCompilerInC % hskl test3.hs -ast -trace
+Program
+└── Module
+     ├── FuncDecl Identifier factorial
+     │    └── TypeSignature
+     │         ├── TypeName Int Int
+     │         └── TypeName Int Int
+     ├── FuncDecl Identifier factorial
+     │    └── Equation
+     │         ├── Operand NumConstant 0
+     │         └── Expression
+     │              └── Operand NumConstant 1
+     ├── FuncDecl Identifier factorial
+     │    └── Equation
+     │         ├── Operand Identifier x
+     │         └── Expression
+     │              └── Operator Star *
+     │                   ├── Operand Identifier x
+     │                   └── Operand
+     │                        └── FunctionCall Identifier factorial
+     │                             └── Operand
+     │                                  └── Operator Minus -
+     │                                       ├── Operand Identifier x
+     │                                       └── Operand NumConstant 1
+     ├── FuncDecl Identifier isert
+     │    └── TypeSignature
+     │         ├── List LSquareBracket [
+     │         │    └── TypeName Int Int
+     │         ├── TypeName Int Int
+     │         └── List LSquareBracket [
+     │              └── TypeName Int Int
+     ├── FuncDecl Identifier isert
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── ListPattern LSquareBracket [
+     │         ├── Operand Identifier var
+     │         └── Expression
+     │              └── Operand
+     │                   └── ListPattern LSquareBracket [
+     │                        └── Operand Identifier var
+     ├── FuncDecl Identifier isert
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── Operator Colon :
+     │         │         ├── Operand Identifier x
+     │         │         └── Operand Identifier xs
+     │         ├── Operand Identifier var
+     │         └── Expression
+     │              └── IfExpr
+     │                   ├── Expression
+     │                   │    └── Operator LChevron <
+     │                   │         ├── Operand Identifier var
+     │                   │         └── Operand Identifier x
+     │                   ├── Expression
+     │                   │    └── Operator Colon :
+     │                   │         ├── Operand Identifier var
+     │                   │         └── Operator Colon :
+     │                   │              ├── Operand Identifier x
+     │                   │              └── Operand Identifier xs
+     │                   └── Expression
+     │                        └── Operator Colon :
+     │                             ├── Operand Identifier x
+     │                             └── Operand
+     │                                  └── Operand
+     │                                       └── FunctionCall Identifier isert
+     │                                            ├── Operand Identifier xs
+     │                                            └── Operand Identifier var
+     ├── FuncDecl Identifier sort2
+     │    └── TypeSignature
+     │         ├── List LSquareBracket [
+     │         │    └── TypeName Int Int
+     │         └── List LSquareBracket [
+     │              └── TypeName Int Int
+     ├── FuncDecl Identifier sort2
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── ListPattern LSquareBracket [
+     │         └── Expression
+     │              └── Operand
+     │                   └── ListPattern LSquareBracket [
+     ├── FuncDecl Identifier sort2
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── Operator Colon :
+     │         │         ├── Operand Identifier x
+     │         │         └── Operand Identifier xs
+     │         └── Expression
+     │              └── Operand
+     │                   └── FunctionCall Identifier isert
+     │                        ├── Operand
+     │                        │    └── Operand
+     │                        │         └── FunctionCall Identifier sort2
+     │                        │              └── Operand Identifier xs
+     │                        └── Operand Identifier x
+     ├── FuncDecl Identifier largestNum
+     │    └── TypeSignature
+     │         ├── List LSquareBracket [
+     │         │    └── TypeName Int Int
+     │         └── TypeName Int Int
+     ├── FuncDecl Identifier largestNum
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── ListPattern LSquareBracket [
+     │         └── Expression
+     │              └── Operand NumConstant 0
+     ├── FuncDecl Identifier largestNum
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── Operator Colon :
+     │         │         ├── Operand Identifier x
+     │         │         └── Operand Identifier xs
+     │         └── Expression
+     │              └── IfExpr
+     │                   ├── Expression
+     │                   │    └── Operator RChevron >
+     │                   │         ├── Operand Identifier x
+     │                   │         └── Operand
+     │                   │              └── FunctionCall Identifier largestNum
+     │                   │                   └── Operand Identifier xs
+     │                   ├── Expression
+     │                   │    └── Operand Identifier x
+     │                   └── Expression
+     │                        └── Operand
+     │                             └── FunctionCall Identifier largestNum
+     │                                  └── Operand Identifier xs
+     ├── FuncDecl Identifier contains
+     │    └── TypeSignature
+     │         ├── List LSquareBracket [
+     │         │    └── TypeName String String
+     │         ├── TypeName String String
+     │         └── TypeName Bool Bool
+     ├── FuncDecl Identifier contains
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── ListPattern LSquareBracket [
+     │         ├── Operand Identifier var
+     │         └── Expression
+     │              └── Operand False False
+     ├── FuncDecl Identifier contains
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── Operator Colon :
+     │         │         ├── Operand Identifier x
+     │         │         └── Operand Identifier xs
+     │         ├── Operand Identifier var
+     │         └── Expression
+     │              └── IfExpr
+     │                   ├── Expression
+     │                   │    └── Operator EqualEqual ==
+     │                   │         ├── Operand Identifier x
+     │                   │         └── Operand Identifier var
+     │                   ├── Expression
+     │                   │    └── Operand True True
+     │                   └── Expression
+     │                        └── Operand
+     │                             └── FunctionCall Identifier contains
+     │                                  ├── Operand Identifier xs
+     │                                  └── Operand Identifier var
+     ├── FuncDecl Identifier isSet
+     │    └── TypeSignature
+     │         ├── List LSquareBracket [
+     │         │    └── TypeName String String
+     │         └── TypeName Bool Bool
+     ├── FuncDecl Identifier isSet
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── ListPattern LSquareBracket [
+     │         └── Expression
+     │              └── Operand True True
+     ├── FuncDecl Identifier isSet
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── Operator Colon :
+     │         │         ├── Operand Identifier x
+     │         │         └── Operand Identifier xs
+     │         └── Expression
+     │              └── IfExpr
+     │                   ├── Expression
+     │                   │    └── Operand
+     │                   │         └── FunctionCall Identifier contains
+     │                   │              ├── Operand Identifier xs
+     │                   │              └── Operand Identifier x
+     │                   ├── Expression
+     │                   │    └── Operand False False
+     │                   └── Expression
+     │                        └── Operand
+     │                             └── FunctionCall Identifier isSet
+     │                                  └── Operand Identifier xs
+     ├── FuncDecl Identifier main
+     │    └── TypeSignature
+     │         └── ConstructorPattern Identifier IO
+     │              └── UnitPattern Unit ()
+     └── FuncDecl Identifier main
+          └── Equation
+               └── DoStmt
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Factorial test..."
+                    ├── LetExpr
+                    │    ├── Operand Identifier testNum
+                    │    └── Expression
+                    │         └── Operand NumConstant 5
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "Factorial of "
+                    │                   └── Operator PlusPlus ++
+                    │                        ├── Operand
+                    │                        │    └── FunctionCall Identifier show
+                    │                        │         └── Operand Identifier testNum
+                    │                        └── Operator PlusPlus ++
+                    │                             ├── Operand StringLiteral " is "
+                    │                             └── Operand
+                    │                                  └── FunctionCall Identifier show
+                    │                                       └── Operand
+                    │                                            └── FunctionCall Identifier factorial
+                    │                                                 └── Operand Identifier testNum
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral ""
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Sort test..."
+                    ├── LetExpr
+                    │    ├── Operand Identifier list
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── ListPattern LSquareBracket [
+                    │                   ├── Operand NumConstant 1
+                    │                   ├── Operand NumConstant 9
+                    │                   ├── Operand NumConstant 11
+                    │                   ├── Operand NumConstant 6
+                    │                   ├── Operand NumConstant 2
+                    │                   ├── Operand NumConstant 7
+                    │                   ├── Operand NumConstant 4
+                    │                   └── Operand NumConstant 3
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "Original List: "
+                    │                   └── Operand
+                    │                        └── FunctionCall Identifier show
+                    │                             └── Operand Identifier list
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "Sorted List: "
+                    │                   └── Operand
+                    │                        └── FunctionCall Identifier show
+                    │                             └── Operand
+                    │                                  └── FunctionCall Identifier sort2
+                    │                                       └── Operand Identifier list
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral ""
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Largest num test..."
+                    ├── LetExpr
+                    │    ├── Operand Identifier list2
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── ListPattern LSquareBracket [
+                    │                   ├── Operand NumConstant 0
+                    │                   ├── Operand NumConstant 2
+                    │                   ├── Operand NumConstant 4
+                    │                   └── Operand NumConstant 6
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "List: "
+                    │                   └── Operand
+                    │                        └── FunctionCall Identifier show
+                    │                             └── Operand Identifier list2
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "Largest Num in list: "
+                    │                   └── Operand
+                    │                        └── FunctionCall Identifier show
+                    │                             └── Operand
+                    │                                  └── FunctionCall Identifier largestNum
+                    │                                       └── Operand Identifier list2
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral ""
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Contains test..."
+                    ├── LetExpr
+                    │    ├── Operand Identifier list3
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── ListPattern LSquareBracket [
+                    │                   ├── Operand StringLiteral "AV"
+                    │                   ├── Operand StringLiteral "BA"
+                    │                   └── Operand StringLiteral "CL"
+                    ├── LetExpr
+                    │    ├── Operand Identifier test1
+                    │    └── Expression
+                    │         └── Operand StringLiteral "BA"
+                    ├── LetExpr
+                    │    ├── Operand Identifier test2
+                    │    └── Expression
+                    │         └── Operand StringLiteral "AJ"
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "Test set: "
+                    │                   └── Operand
+                    │                        └── FunctionCall Identifier show
+                    │                             └── Operand Identifier list3
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "Testing with "
+                    │                   └── Operator PlusPlus ++
+                    │                        ├── Operand
+                    │                        │    └── FunctionCall Identifier show
+                    │                        │         └── Operand Identifier test1
+                    │                        └── Operator PlusPlus ++
+                    │                             ├── Operand StringLiteral ": "
+                    │                             └── Operand
+                    │                                  └── FunctionCall Identifier show
+                    │                                       └── Operand
+                    │                                            └── FunctionCall Identifier contains
+                    │                                                 ├── Operand Identifier list3
+                    │                                                 └── Operand Identifier test1
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "Testing with "
+                    │                   └── Operator PlusPlus ++
+                    │                        ├── Operand
+                    │                        │    └── FunctionCall Identifier show
+                    │                        │         └── Operand Identifier test2
+                    │                        └── Operator PlusPlus ++
+                    │                             ├── Operand StringLiteral ": "
+                    │                             └── Operand
+                    │                                  └── FunctionCall Identifier show
+                    │                                       └── Operand
+                    │                                            └── FunctionCall Identifier contains
+                    │                                                 ├── Operand Identifier list3
+                    │                                                 └── Operand Identifier test2
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral ""
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Is Set test..."
+                    ├── LetExpr
+                    │    ├── Operand Identifier list4
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── ListPattern LSquareBracket [
+                    │                   ├── Operand StringLiteral "A"
+                    │                   ├── Operand StringLiteral "B"
+                    │                   ├── Operand StringLiteral "C"
+                    │                   ├── Operand StringLiteral "D"
+                    │                   └── Operand StringLiteral "E"
+                    ├── LetExpr
+                    │    ├── Operand Identifier list5
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── ListPattern LSquareBracket [
+                    │                   ├── Operand StringLiteral "A"
+                    │                   ├── Operand StringLiteral "C"
+                    │                   ├── Operand StringLiteral "D"
+                    │                   ├── Operand StringLiteral "A"
+                    │                   └── Operand StringLiteral "F"
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand
+                    │              └── Operator PlusPlus ++
+                    │                   ├── Operand StringLiteral "Testing with "
+                    │                   └── Operator PlusPlus ++
+                    │                        ├── Operand
+                    │                        │    └── FunctionCall Identifier show
+                    │                        │         └── Operand Identifier list4
+                    │                        └── Operator PlusPlus ++
+                    │                             ├── Operand StringLiteral ": "
+                    │                             └── Operand
+                    │                                  └── FunctionCall Identifier show
+                    │                                       └── Operand
+                    │                                            └── FunctionCall Identifier isSet
+                    │                                                 └── Operand Identifier list4
+                    └── ActionStmt
+                         └── FunctionCall Identifier putStrLn
+                              └── Operand
+                                   └── Operator PlusPlus ++
+                                        ├── Operand StringLiteral "Testing with "
+                                        └── Operator PlusPlus ++
+                                             ├── Operand
+                                             │    └── FunctionCall Identifier show
+                                             │         └── Operand Identifier list5
+                                             └── Operator PlusPlus ++
+                                                  ├── Operand StringLiteral ": "
+                                                  └── Operand
+                                                       └── FunctionCall Identifier show
+                                                            └── Operand
+                                                                 └── FunctionCall Identifier isSet
+                                                                      └── Operand Identifier list5
+Calling main 
+  GetArgs putStrLn
+  Calling putStrLn "Factorial test..." 
+Factorial test...
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+    Calling show 5 
+    Return  show "5"
+    GetArgs show
+      GetArgs factorial
+      Calling factorial 5 
+        GetArgs factorial
+        Calling factorial 4 
+          GetArgs factorial
+          Calling factorial 3 
+            GetArgs factorial
+            Calling factorial 2 
+              GetArgs factorial
+              Calling factorial 1 
+                GetArgs factorial
+                Calling factorial 0 
+                Return  factorial 1
+              Return  factorial 1
+            Return  factorial 2
+          Return  factorial 6
+        Return  factorial 24
+      Return  factorial 120
+    Calling show 120 
+    Return  show "120"
+  Calling putStrLn "Factorial of 5 is 120" 
+Factorial of 5 is 120
+  Return  putStrLn
+  GetArgs putStrLn
+  Calling putStrLn [] 
+
+  Return  putStrLn
+  GetArgs putStrLn
+  Calling putStrLn "Sort test..." 
+Sort test...
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+    Calling show [1, 9, 11, 6, 2, 7, 4, 3] 
+    Return  show "[1, 9, 11, 6, 2, 7, 4, 3]"
+  Calling putStrLn "Original List: [1, 9, 11, 6, 2, 7, 4, 3]" 
+Original List: [1, 9, 11, 6, 2, 7, 4, 3]
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+      GetArgs sort2
+      Calling sort2 [1, 9, 11, 6, 2, 7, 4, 3] 
+        GetArgs isert
+          GetArgs sort2
+          Calling sort2 [9, 11, 6, 2, 7, 4, 3] 
+            GetArgs isert
+              GetArgs sort2
+              Calling sort2 [11, 6, 2, 7, 4, 3] 
+                GetArgs isert
+                  GetArgs sort2
+                  Calling sort2 [6, 2, 7, 4, 3] 
+                    GetArgs isert
+                      GetArgs sort2
+                      Calling sort2 [2, 7, 4, 3] 
+                        GetArgs isert
+                          GetArgs sort2
+                          Calling sort2 [7, 4, 3] 
+                            GetArgs isert
+                              GetArgs sort2
+                              Calling sort2 [4, 3] 
+                                GetArgs isert
+                                  GetArgs sort2
+                                  Calling sort2 [3] 
+                                    GetArgs isert
+                                      GetArgs sort2
+                                      Calling sort2 [] 
+                                      Return  sort2 []
+                                    Calling isert [] 3 
+                                    Return  isert [3]
+                                  Return  sort2 [3]
+                                Calling isert [3] 4 
+                                  GetArgs isert
+                                  Calling isert [] 4 
+                                  Return  isert [4]
+                                Return  isert [3, 4]
+                              Return  sort2 [3, 4]
+                            Calling isert [3, 4] 7 
+                              GetArgs isert
+                              Calling isert [4] 7 
+                                GetArgs isert
+                                Calling isert [] 7 
+                                Return  isert [7]
+                              Return  isert [4, 7]
+                            Return  isert [3, 4, 7]
+                          Return  sort2 [3, 4, 7]
+                        Calling isert [3, 4, 7] 2 
+                        Return  isert [2, 3, 4, 7]
+                      Return  sort2 [2, 3, 4, 7]
+                    Calling isert [2, 3, 4, 7] 6 
+                      GetArgs isert
+                      Calling isert [3, 4, 7] 6 
+                        GetArgs isert
+                        Calling isert [4, 7] 6 
+                          GetArgs isert
+                          Calling isert [7] 6 
+                          Return  isert [6, 7]
+                        Return  isert [4, 6, 7]
+                      Return  isert [3, 4, 6, 7]
+                    Return  isert [2, 3, 4, 6, 7]
+                  Return  sort2 [2, 3, 4, 6, 7]
+                Calling isert [2, 3, 4, 6, 7] 11 
+                  GetArgs isert
+                  Calling isert [3, 4, 6, 7] 11 
+                    GetArgs isert
+                    Calling isert [4, 6, 7] 11 
+                      GetArgs isert
+                      Calling isert [6, 7] 11 
+                        GetArgs isert
+                        Calling isert [7] 11 
+                          GetArgs isert
+                          Calling isert [] 11 
+                          Return  isert [11]
+                        Return  isert [7, 11]
+                      Return  isert [6, 7, 11]
+                    Return  isert [4, 6, 7, 11]
+                  Return  isert [3, 4, 6, 7, 11]
+                Return  isert [2, 3, 4, 6, 7, 11]
+              Return  sort2 [2, 3, 4, 6, 7, 11]
+            Calling isert [2, 3, 4, 6, 7, 11] 9 
+              GetArgs isert
+              Calling isert [3, 4, 6, 7, 11] 9 
+                GetArgs isert
+                Calling isert [4, 6, 7, 11] 9 
+                  GetArgs isert
+                  Calling isert [6, 7, 11] 9 
+                    GetArgs isert
+                    Calling isert [7, 11] 9 
+                      GetArgs isert
+                      Calling isert [11] 9 
+                      Return  isert [9, 11]
+                    Return  isert [7, 9, 11]
+                  Return  isert [6, 7, 9, 11]
+                Return  isert [4, 6, 7, 9, 11]
+              Return  isert [3, 4, 6, 7, 9, 11]
+            Return  isert [2, 3, 4, 6, 7, 9, 11]
+          Return  sort2 [2, 3, 4, 6, 7, 9, 11]
+        Calling isert [2, 3, 4, 6, 7, 9, 11] 1 
+        Return  isert [1, 2, 3, 4, 6, 7, 9, 11]
+      Return  sort2 [1, 2, 3, 4, 6, 7, 9, 11]
+    Calling show [1, 2, 3, 4, 6, 7, 9, 11] 
+    Return  show "[1, 2, 3, 4, 6, 7, 9, 11]"
+  Calling putStrLn "Sorted List: [1, 2, 3, 4, 6, 7, 9, 11]" 
+Sorted List: [1, 2, 3, 4, 6, 7, 9, 11]
+  Return  putStrLn
+  GetArgs putStrLn
+  Calling putStrLn [] 
+
+  Return  putStrLn
+  GetArgs putStrLn
+  Calling putStrLn "Largest num test..." 
+Largest num test...
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+    Calling show [0, 2, 4, 6] 
+    Return  show "[0, 2, 4, 6]"
+  Calling putStrLn "List: [0, 2, 4, 6]" 
+List: [0, 2, 4, 6]
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+      GetArgs largestNum
+      Calling largestNum [0, 2, 4, 6] 
+        GetArgs largestNum
+        Calling largestNum [2, 4, 6] 
+          GetArgs largestNum
+          Calling largestNum [4, 6] 
+            GetArgs largestNum
+            Calling largestNum [6] 
+              GetArgs largestNum
+              Calling largestNum [] 
+              Return  largestNum 0
+            Return  largestNum 6
+            GetArgs largestNum
+            Calling largestNum [6] 
+              GetArgs largestNum
+              Calling largestNum [] 
+              Return  largestNum 0
+            Return  largestNum 6
+          Return  largestNum 6
+          GetArgs largestNum
+          Calling largestNum [4, 6] 
+            GetArgs largestNum
+            Calling largestNum [6] 
+              GetArgs largestNum
+              Calling largestNum [] 
+              Return  largestNum 0
+            Return  largestNum 6
+            GetArgs largestNum
+            Calling largestNum [6] 
+              GetArgs largestNum
+              Calling largestNum [] 
+              Return  largestNum 0
+            Return  largestNum 6
+          Return  largestNum 6
+        Return  largestNum 6
+        GetArgs largestNum
+        Calling largestNum [2, 4, 6] 
+          GetArgs largestNum
+          Calling largestNum [4, 6] 
+            GetArgs largestNum
+            Calling largestNum [6] 
+              GetArgs largestNum
+              Calling largestNum [] 
+              Return  largestNum 0
+            Return  largestNum 6
+            GetArgs largestNum
+            Calling largestNum [6] 
+              GetArgs largestNum
+              Calling largestNum [] 
+              Return  largestNum 0
+            Return  largestNum 6
+          Return  largestNum 6
+          GetArgs largestNum
+          Calling largestNum [4, 6] 
+            GetArgs largestNum
+            Calling largestNum [6] 
+              GetArgs largestNum
+              Calling largestNum [] 
+              Return  largestNum 0
+            Return  largestNum 6
+            GetArgs largestNum
+            Calling largestNum [6] 
+              GetArgs largestNum
+              Calling largestNum [] 
+              Return  largestNum 0
+            Return  largestNum 6
+          Return  largestNum 6
+        Return  largestNum 6
+      Return  largestNum 6
+    Calling show 6 
+    Return  show "6"
+  Calling putStrLn "Largest Num in list: 6" 
+Largest Num in list: 6
+  Return  putStrLn
+  GetArgs putStrLn
+  Calling putStrLn [] 
+
+  Return  putStrLn
+  GetArgs putStrLn
+  Calling putStrLn "Contains test..." 
+Contains test...
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+    Calling show ["AV", "BA", "CL"] 
+    Return  show "["AV", "BA", "CL"]"
+  Calling putStrLn "Test set: ["AV", "BA", "CL"]" 
+Test set: ["AV", "BA", "CL"]
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+    Calling show "BA" 
+    Return  show ""BA""
+    GetArgs show
+      GetArgs contains
+      Calling contains ["AV", "BA", "CL"] "BA" 
+        GetArgs contains
+        Calling contains ["BA", "CL"] "BA" 
+        Return  contains True
+      Return  contains True
+    Calling show True 
+    Return  show "True"
+  Calling putStrLn "Testing with "BA": True" 
+Testing with "BA": True
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+    Calling show "AJ" 
+    Return  show ""AJ""
+    GetArgs show
+      GetArgs contains
+      Calling contains ["AV", "BA", "CL"] "AJ" 
+        GetArgs contains
+        Calling contains ["BA", "CL"] "AJ" 
+          GetArgs contains
+          Calling contains ["CL"] "AJ" 
+            GetArgs contains
+            Calling contains [] "AJ" 
+            Return  contains False
+          Return  contains False
+        Return  contains False
+      Return  contains False
+    Calling show False 
+    Return  show "False"
+  Calling putStrLn "Testing with "AJ": False" 
+Testing with "AJ": False
+  Return  putStrLn
+  GetArgs putStrLn
+  Calling putStrLn [] 
+
+  Return  putStrLn
+  GetArgs putStrLn
+  Calling putStrLn "Is Set test..." 
+Is Set test...
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+    Calling show ["A", "B", "C", "D", "E"] 
+    Return  show "["A", "B", "C", "D", "E"]"
+    GetArgs show
+      GetArgs isSet
+      Calling isSet ["A", "B", "C", "D", "E"] 
+        GetArgs contains
+        Calling contains ["B", "C", "D", "E"] "A" 
+          GetArgs contains
+          Calling contains ["C", "D", "E"] "A" 
+            GetArgs contains
+            Calling contains ["D", "E"] "A" 
+              GetArgs contains
+              Calling contains ["E"] "A" 
+                GetArgs contains
+                Calling contains [] "A" 
+                Return  contains False
+              Return  contains False
+            Return  contains False
+          Return  contains False
+        Return  contains False
+        GetArgs isSet
+        Calling isSet ["B", "C", "D", "E"] 
+          GetArgs contains
+          Calling contains ["C", "D", "E"] "B" 
+            GetArgs contains
+            Calling contains ["D", "E"] "B" 
+              GetArgs contains
+              Calling contains ["E"] "B" 
+                GetArgs contains
+                Calling contains [] "B" 
+                Return  contains False
+              Return  contains False
+            Return  contains False
+          Return  contains False
+          GetArgs isSet
+          Calling isSet ["C", "D", "E"] 
+            GetArgs contains
+            Calling contains ["D", "E"] "C" 
+              GetArgs contains
+              Calling contains ["E"] "C" 
+                GetArgs contains
+                Calling contains [] "C" 
+                Return  contains False
+              Return  contains False
+            Return  contains False
+            GetArgs isSet
+            Calling isSet ["D", "E"] 
+              GetArgs contains
+              Calling contains ["E"] "D" 
+                GetArgs contains
+                Calling contains [] "D" 
+                Return  contains False
+              Return  contains False
+              GetArgs isSet
+              Calling isSet ["E"] 
+                GetArgs contains
+                Calling contains [] "E" 
+                Return  contains False
+                GetArgs isSet
+                Calling isSet [] 
+                Return  isSet True
+              Return  isSet True
+            Return  isSet True
+          Return  isSet True
+        Return  isSet True
+      Return  isSet True
+    Calling show True 
+    Return  show "True"
+  Calling putStrLn "Testing with ["A", "B", "C", "D", "E"]: True" 
+Testing with ["A", "B", "C", "D", "E"]: True
+  Return  putStrLn
+  GetArgs putStrLn
+    GetArgs show
+    Calling show ["A", "C", "D", "A", "F"] 
+    Return  show "["A", "C", "D", "A", "F"]"
+    GetArgs show
+      GetArgs isSet
+      Calling isSet ["A", "C", "D", "A", "F"] 
+        GetArgs contains
+        Calling contains ["C", "D", "A", "F"] "A" 
+          GetArgs contains
+          Calling contains ["D", "A", "F"] "A" 
+            GetArgs contains
+            Calling contains ["A", "F"] "A" 
+            Return  contains True
+          Return  contains True
+        Return  contains True
+      Return  isSet False
+    Calling show False 
+    Return  show "False"
+  Calling putStrLn "Testing with ["A", "C", "D", "A", "F"]: False" 
+Testing with ["A", "C", "D", "A", "F"]: False
+  Return  putStrLn
+tommatthews@Toms-MacBook-Pro-53 WouldntItBeFunnyIfIWroteAHaskellCompilerInC % cat test4.hs             
+-- A function that operates on a list of (Int, Int) tuples.
+processTuples :: [(Int, Int)] -> [Int]
+processTuples [] = []
+processTuples ((a, b):xs) = (a + b) : processTuples xs
+
+-- A function using pattern matching with wildcards
+sumTupleWithWildcards :: (Int, Int, Int) -> Int
+sumTupleWithWildcards (a, _, c) = a + c
+
+---- Example usage of both functions
+main :: IO ()
+main = do
+    let tupleList = [(1, 2), (3, 4), (5, 6)]           -- A list of tuples
+    let result1 = processTuples tupleList              -- Apply processTuples
+    print result1                                      -- Outputs: [3, 7, 11]
+
+    let singleTuple = (10, 20, 30)                     -- A single tuple with 3 elements
+    let result2 = sumTupleWithWildcards singleTuple    -- Apply sumTupleWithWildcards
+    print result2                                      -- Outputs: 40
+
+    let list = [1..3]
+    print list
+tommatthews@Toms-MacBook-Pro-53 WouldntItBeFunnyIfIWroteAHaskellCompilerInC % hskl test4.hs -ast -trace
+Program
+└── Module
+     ├── FuncDecl Identifier processTuples
+     │    └── TypeSignature
+     │         ├── List LSquareBracket [
+     │         │    └── Tuple LBracket (
+     │         │         ├── TypeName Int Int
+     │         │         └── TypeName Int Int
+     │         └── List LSquareBracket [
+     │              └── TypeName Int Int
+     ├── FuncDecl Identifier processTuples
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── ListPattern LSquareBracket [
+     │         └── Expression
+     │              └── Operand
+     │                   └── ListPattern LSquareBracket [
+     ├── FuncDecl Identifier processTuples
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── Operator Colon :
+     │         │         ├── Operand
+     │         │         │    └── TuplePattern LBracket (
+     │         │         │         ├── Operand Identifier a
+     │         │         │         └── Operand Identifier b
+     │         │         └── Operand Identifier xs
+     │         └── Expression
+     │              └── Operator Colon :
+     │                   ├── Operand
+     │                   │    └── Operator Plus +
+     │                   │         ├── Operand Identifier a
+     │                   │         └── Operand Identifier b
+     │                   └── Operand
+     │                        └── FunctionCall Identifier processTuples
+     │                             └── Operand Identifier xs
+     ├── FuncDecl Identifier sumTupleWithWildcards
+     │    └── TypeSignature
+     │         ├── Tuple LBracket (
+     │         │    ├── TypeName Int Int
+     │         │    ├── TypeName Int Int
+     │         │    └── TypeName Int Int
+     │         └── TypeName Int Int
+     ├── FuncDecl Identifier sumTupleWithWildcards
+     │    └── Equation
+     │         ├── Operand
+     │         │    └── TuplePattern LBracket (
+     │         │         ├── Operand Identifier a
+     │         │         ├── Operand Wildcard _
+     │         │         └── Operand Identifier c
+     │         └── Expression
+     │              └── Operator Plus +
+     │                   ├── Operand Identifier a
+     │                   └── Operand Identifier c
+     ├── FuncDecl Identifier main
+     │    └── TypeSignature
+     │         └── ConstructorPattern Identifier IO
+     │              └── UnitPattern Unit ()
+     └── FuncDecl Identifier main
+          └── Equation
+               └── DoStmt
+                    ├── LetExpr
+                    │    ├── Operand Identifier tupleList
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── ListPattern LSquareBracket [
+                    │                   ├── TuplePattern LBracket (
+                    │                   │    ├── Operand NumConstant 1
+                    │                   │    └── Operand NumConstant 2
+                    │                   ├── TuplePattern LBracket (
+                    │                   │    ├── Operand NumConstant 3
+                    │                   │    └── Operand NumConstant 4
+                    │                   └── TuplePattern LBracket (
+                    │                        ├── Operand NumConstant 5
+                    │                        └── Operand NumConstant 6
+                    ├── LetExpr
+                    │    ├── Operand Identifier result1
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── FunctionCall Identifier processTuples
+                    │                   └── Operand Identifier tupleList
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier print
+                    │         └── Operand Identifier result1
+                    ├── LetExpr
+                    │    ├── Operand Identifier singleTuple
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── TuplePattern LBracket (
+                    │                   ├── Operand NumConstant 10
+                    │                   ├── Operand NumConstant 20
+                    │                   └── Operand NumConstant 30
+                    ├── LetExpr
+                    │    ├── Operand Identifier result2
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── FunctionCall Identifier sumTupleWithWildcards
+                    │                   └── Operand Identifier singleTuple
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier print
+                    │         └── Operand Identifier result2
+                    ├── LetExpr
+                    │    ├── Operand Identifier list
+                    │    └── Expression
+                    │         └── Operand
+                    │              └── ListRange
+                    │                   ├── Operand NumConstant 1
+                    │                   └── Operand NumConstant 3
+                    └── ActionStmt
+                         └── FunctionCall Identifier print
+                              └── Operand Identifier list
+Calling main 
+  GetArgs print
+    GetArgs processTuples
+    Calling processTuples [(1, 2), (3, 4), (5, 6)] 
+      GetArgs processTuples
+      Calling processTuples [(3, 4), (5, 6)] 
+        GetArgs processTuples
+        Calling processTuples [(5, 6)] 
+          GetArgs processTuples
+          Calling processTuples [] 
+          Return  processTuples []
+        Return  processTuples [11]
+      Return  processTuples [7, 11]
+    Return  processTuples [3, 7, 11]
+  Calling print [3, 7, 11] 
+[3, 7, 11]
+  Return  print
+  GetArgs print
+    GetArgs sumTupleWithWildcards
+    Calling sumTupleWithWildcards (10, 20, 30) 
+    Return  sumTupleWithWildcards 40
+  Calling print 40 
+40
+  Return  print
+  GetArgs print
+  Calling print [1, 2, 3] 
+[1, 2, 3]
+  Return  print
+tommatthews@Toms-MacBook-Pro-53 WouldntItBeFunnyIfIWroteAHaskellCompilerInC % cat test5.hs
+-- List comprehension to create a list of squares from 1 to 10
+testSquares :: [Int]
+testSquares = [x * x | x <- [1..10]]
+
+-- List comprehension with a filter to get even numbers from 1 to 20
+testEvens :: [Int]
+testEvens = [x | x <- [1..20], even x]
+
+-- List comprehension to generate pairs of numbers (1 to 3) and (1 to 2)
+testPairs :: [(Int, Int)]
+testPairs = [(x, y) | x <- [1..3], y <- [1..2]]
+
+-- List comprehension with filtering and transformation to create a list of odd numbers doubled
+testOddDoubles :: [Int]
+testOddDoubles = [x * 2 | x <- [1..10], odd x]
+
+-- List comprehension with two input lists (a Cartesian product example)
+-- testCartesianProduct :: [(Int, Char)]
+-- testCartesianProduct = [(x, y) | x <- [1..3], y <- ['a'..'c']]
+
+-- Main function to run all the tests
+main :: IO ()
+main = do
+    putStrLn "Squares from 1 to 10:"
+    print testSquares
+    putStrLn "Even numbers from 1 to 20:"
+    print testEvens
+    putStrLn "Pairs (1 to 3) and (1 to 2):"
+    print testPairs
+    putStrLn "Odd numbers from 1 to 10 doubled:"
+    print testOddDoubles
+--    putStrLn "Cartesian product of [1..3] and ['a'..'c']:"
+--    print testCartesianProduct
+
+tommatthews@Toms-MacBook-Pro-53 WouldntItBeFunnyIfIWroteAHaskellCompilerInC % hskl test5.hs -ast -trace
+Program
+└── Module
+     ├── FuncDecl Identifier testSquares
+     │    └── TypeSignature
+     │         └── List LSquareBracket [
+     │              └── TypeName Int Int
+     ├── FuncDecl Identifier testSquares
+     │    └── Equation
+     │         └── Expression
+     │              └── Operand
+     │                   └── ListComprehension
+     │                        ├── Operator Star *
+     │                        │    ├── Operand Identifier x
+     │                        │    └── Operand Identifier x
+     │                        └── BindingStmt
+     │                             ├── Operand Identifier x
+     │                             └── ListRange
+     │                                  ├── Operand NumConstant 1
+     │                                  └── Operand NumConstant 10
+     ├── FuncDecl Identifier testEvens
+     │    └── TypeSignature
+     │         └── List LSquareBracket [
+     │              └── TypeName Int Int
+     ├── FuncDecl Identifier testEvens
+     │    └── Equation
+     │         └── Expression
+     │              └── Operand
+     │                   └── ListComprehension
+     │                        ├── Operand Identifier x
+     │                        ├── BindingStmt
+     │                        │    ├── Operand Identifier x
+     │                        │    └── ListRange
+     │                        │         ├── Operand NumConstant 1
+     │                        │         └── Operand NumConstant 20
+     │                        └── Operand
+     │                             └── FunctionCall Identifier even
+     │                                  └── Operand Identifier x
+     ├── FuncDecl Identifier testPairs
+     │    └── TypeSignature
+     │         └── List LSquareBracket [
+     │              └── Tuple LBracket (
+     │                   ├── TypeName Int Int
+     │                   └── TypeName Int Int
+     ├── FuncDecl Identifier testPairs
+     │    └── Equation
+     │         └── Expression
+     │              └── Operand
+     │                   └── ListComprehension
+     │                        ├── TuplePattern LBracket (
+     │                        │    ├── Operand Identifier x
+     │                        │    └── Operand Identifier y
+     │                        ├── BindingStmt
+     │                        │    ├── Operand Identifier x
+     │                        │    └── ListRange
+     │                        │         ├── Operand NumConstant 1
+     │                        │         └── Operand NumConstant 3
+     │                        └── BindingStmt
+     │                             ├── Operand Identifier y
+     │                             └── ListRange
+     │                                  ├── Operand NumConstant 1
+     │                                  └── Operand NumConstant 2
+     ├── FuncDecl Identifier testOddDoubles
+     │    └── TypeSignature
+     │         └── List LSquareBracket [
+     │              └── TypeName Int Int
+     ├── FuncDecl Identifier testOddDoubles
+     │    └── Equation
+     │         └── Expression
+     │              └── Operand
+     │                   └── ListComprehension
+     │                        ├── Operator Star *
+     │                        │    ├── Operand Identifier x
+     │                        │    └── Operand NumConstant 2
+     │                        ├── BindingStmt
+     │                        │    ├── Operand Identifier x
+     │                        │    └── ListRange
+     │                        │         ├── Operand NumConstant 1
+     │                        │         └── Operand NumConstant 10
+     │                        └── Operand
+     │                             └── FunctionCall Identifier odd
+     │                                  └── Operand Identifier x
+     ├── FuncDecl Identifier main
+     │    └── TypeSignature
+     │         └── ConstructorPattern Identifier IO
+     │              └── UnitPattern Unit ()
+     └── FuncDecl Identifier main
+          └── Equation
+               └── DoStmt
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Squares from 1 to 10:"
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier print
+                    │         └── Operand
+                    │              └── FunctionCall Identifier testSquares
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Even numbers from 1 to 20:"
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier print
+                    │         └── Operand
+                    │              └── FunctionCall Identifier testEvens
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Pairs (1 to 3) and (1 to 2):"
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier print
+                    │         └── Operand
+                    │              └── FunctionCall Identifier testPairs
+                    ├── ActionStmt
+                    │    └── FunctionCall Identifier putStrLn
+                    │         └── Operand StringLiteral "Odd numbers from 1 to 10 doubled:"
+                    └── ActionStmt
+                         └── FunctionCall Identifier print
+                              └── Operand
+                                   └── FunctionCall Identifier testOddDoubles
+Calling main 
+  GetArgs putStrLn
+  Calling putStrLn "Squares from 1 to 10:" 
+Squares from 1 to 10:
+  Return  putStrLn
+  GetArgs print
+    Calling testSquares 
+    Return  testSquares <HsklLazyList>
+  Calling print <HsklLazyList> 
+[1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+  Return  print
+  GetArgs putStrLn
+  Calling putStrLn "Even numbers from 1 to 20:" 
+Even numbers from 1 to 20:
+  Return  putStrLn
+  GetArgs print
+    Calling testEvens 
+    Return  testEvens <HsklLazyList>
+  Calling print <HsklLazyList> 
+    GetArgs even
+    Calling even 1 
+      GetArgs mod
+      Calling mod 1 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 2 
+      GetArgs mod
+      Calling mod 2 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 3 
+      GetArgs mod
+      Calling mod 3 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 4 
+      GetArgs mod
+      Calling mod 4 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 5 
+      GetArgs mod
+      Calling mod 5 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 6 
+      GetArgs mod
+      Calling mod 6 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 7 
+      GetArgs mod
+      Calling mod 7 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 8 
+      GetArgs mod
+      Calling mod 8 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 9 
+      GetArgs mod
+      Calling mod 9 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 10 
+      GetArgs mod
+      Calling mod 10 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 11 
+      GetArgs mod
+      Calling mod 11 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 12 
+      GetArgs mod
+      Calling mod 12 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 13 
+      GetArgs mod
+      Calling mod 13 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 14 
+      GetArgs mod
+      Calling mod 14 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 15 
+      GetArgs mod
+      Calling mod 15 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 16 
+      GetArgs mod
+      Calling mod 16 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 17 
+      GetArgs mod
+      Calling mod 17 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 18 
+      GetArgs mod
+      Calling mod 18 2 
+      Return  mod 0
+    Return  even True
+    GetArgs even
+    Calling even 19 
+      GetArgs mod
+      Calling mod 19 2 
+      Return  mod 1
+    Return  even False
+    GetArgs even
+    Calling even 20 
+      GetArgs mod
+      Calling mod 20 2 
+      Return  mod 0
+    Return  even True
+[2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
+  Return  print
+  GetArgs putStrLn
+  Calling putStrLn "Pairs (1 to 3) and (1 to 2):" 
+Pairs (1 to 3) and (1 to 2):
+  Return  putStrLn
+  GetArgs print
+    Calling testPairs 
+    Return  testPairs <HsklLazyList>
+  Calling print <HsklLazyList> 
+[(1, 1), (2, 1), (3, 1), (1, 2), (2, 2), (3, 2)]
+  Return  print
+  GetArgs putStrLn
+  Calling putStrLn "Odd numbers from 1 to 10 doubled:" 
+Odd numbers from 1 to 10 doubled:
+  Return  putStrLn
+  GetArgs print
+    Calling testOddDoubles 
+    Return  testOddDoubles <HsklLazyList>
+  Calling print <HsklLazyList> 
+    GetArgs odd
+    Calling odd 1 
+      GetArgs mod
+      Calling mod 1 2 
+      Return  mod 1
+    Return  odd True
+    GetArgs odd
+    Calling odd 2 
+      GetArgs mod
+      Calling mod 2 2 
+      Return  mod 0
+    Return  odd False
+    GetArgs odd
+    Calling odd 3 
+      GetArgs mod
+      Calling mod 3 2 
+      Return  mod 1
+    Return  odd True
+    GetArgs odd
+    Calling odd 4 
+      GetArgs mod
+      Calling mod 4 2 
+      Return  mod 0
+    Return  odd False
+    GetArgs odd
+    Calling odd 5 
+      GetArgs mod
+      Calling mod 5 2 
+      Return  mod 1
+    Return  odd True
+    GetArgs odd
+    Calling odd 6 
+      GetArgs mod
+      Calling mod 6 2 
+      Return  mod 0
+    Return  odd False
+    GetArgs odd
+    Calling odd 7 
+      GetArgs mod
+      Calling mod 7 2 
+      Return  mod 1
+    Return  odd True
+    GetArgs odd
+    Calling odd 8 
+      GetArgs mod
+      Calling mod 8 2 
+      Return  mod 0
+    Return  odd False
+    GetArgs odd
+    Calling odd 9 
+      GetArgs mod
+      Calling mod 9 2 
+      Return  mod 1
+    Return  odd True
+    GetArgs odd
+    Calling odd 10 
+      GetArgs mod
+      Calling mod 10 2 
+      Return  mod 0
+    Return  odd False
+[2, 6, 10, 14, 18]
+  Return  print
+tommatthews@Toms-MacBook-Pro-53 WouldntItBeFunnyIfIWroteAHaskellCompilerInC % 
+
